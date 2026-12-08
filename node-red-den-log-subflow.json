@@ -1,0 +1,231 @@
+[
+    {
+        "id": "8eef355592b91392",
+        "type": "subflow",
+        "name": "Subflow 1",
+        "info": "",
+        "in": [
+            {
+                "x": 60,
+                "y": 80,
+                "wires": [
+                    {
+                        "id": "d36fa13f9dabc24d"
+                    }
+                ]
+            }
+        ],
+        "out": []
+    },
+    {
+        "id": "d36fa13f9dabc24d",
+        "type": "file",
+        "z": "8eef355592b91392",
+        "name": "device_log.txt",
+        "filename": "F:/monnnam4ki1/device_log.txt",
+        "filenameType": "str",
+        "appendNewline": true,
+        "createDir": true,
+        "overwriteFile": "false",
+        "encoding": "utf8",
+        "x": 220,
+        "y": 80,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "8bd0bb25a24dbe7e",
+        "type": "subflow",
+        "name": "Log Device Status",
+        "info": "Nhận msg.payload = true/false từ công tắc.\nOutput 1: msg.payload = \"Đèn BẬT\"/\"Đèn TẮT\" (dùng cho debug/dashboard).\nĐồng thời ghi dòng log có timestamp vào device_log.txt.",
+        "category": "",
+        "in": [
+            {
+                "x": 50,
+                "y": 80,
+                "wires": [
+                    {
+                        "id": "b03b5b0b6df8788c"
+                    }
+                ]
+            }
+        ],
+        "out": [
+            {
+                "x": 520,
+                "y": 120,
+                "wires": [
+                    {
+                        "id": "b03b5b0b6df8788c",
+                        "port": 1
+                    }
+                ]
+            }
+        ],
+        "env": [],
+        "meta": {},
+        "color": "#DDAA99",
+        "icon": "font-awesome/fa-file-text-o"
+    },
+    {
+        "id": "b03b5b0b6df8788c",
+        "type": "function",
+        "z": "8bd0bb25a24dbe7e",
+        "name": "Chuyển đổi trạng thái",
+        "func": "// Chuyển true/false thành chuỗi và tạo dòng log có timestamp (giờ VN, UTC+7)\nconst p = n => String(n).padStart(2, '0');\nconst d = new Date(Date.now() + 7 * 3600 * 1000);\nconst ts = d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) +\n           ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds());\nconst status = (msg.payload === true || msg.payload === 'true') ? 'Đèn BẬT' : 'Đèn TẮT';\n\n// Output 1: dòng log -> node file\nconst logMsg = { payload: '[' + ts + '] ' + status };\n// Output 2: trạng thái -> widget text / debug\nconst statusMsg = { payload: status };\nreturn [logMsg, statusMsg];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 260,
+        "y": 80,
+        "wires": [
+            [
+                "ac0ae52f81415251"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "ac0ae52f81415251",
+        "type": "subflow:8eef355592b91392",
+        "z": "8bd0bb25a24dbe7e",
+        "name": "",
+        "x": 480,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "cd760b253177068b",
+        "type": "tab",
+        "label": "Câu 2 - Subflow Log",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "4101e1768b3ec658",
+        "type": "comment",
+        "z": "cd760b253177068b",
+        "name": "Câu 2: ui_switch -> subflow \"Log Device Status\" -> (ui_text + debug)",
+        "info": "",
+        "x": 300,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "7846932d20cb77e2",
+        "type": "ui_switch",
+        "z": "cd760b253177068b",
+        "name": "",
+        "label": "Công tắc đèn",
+        "tooltip": "",
+        "group": "dee4787551ac5570",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": true,
+        "decouple": "false",
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "onvalue": "true",
+        "onvalueType": "bool",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "false",
+        "offvalueType": "bool",
+        "officon": "",
+        "offcolor": "",
+        "animate": false,
+        "className": "",
+        "x": 130,
+        "y": 120,
+        "wires": [
+            [
+                "9e3b65d8fbcc2e02"
+            ]
+        ]
+    },
+    {
+        "id": "9e3b65d8fbcc2e02",
+        "type": "subflow:8bd0bb25a24dbe7e",
+        "z": "cd760b253177068b",
+        "name": "",
+        "x": 380,
+        "y": 120,
+        "wires": [
+            [
+                "f102c619f78fe7d7",
+                "320193702340d3e5"
+            ]
+        ]
+    },
+    {
+        "id": "f102c619f78fe7d7",
+        "type": "ui_text",
+        "z": "cd760b253177068b",
+        "group": "dee4787551ac5570",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Trạng thái",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 620,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "320193702340d3e5",
+        "type": "debug",
+        "z": "cd760b253177068b",
+        "name": "Debug subflow",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 630,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "dee4787551ac5570",
+        "type": "ui_group",
+        "name": "Câu 2 - Đèn (Subflow)",
+        "tab": "9c74aef9a714ed55",
+        "order": 2,
+        "disp": true,
+        "width": "6",
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "9c74aef9a714ed55",
+        "type": "ui_tab",
+        "name": "Điều khiển đèn",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "53a65e053fa15590",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]

@@ -1,0 +1,5 @@
+node_modules/
+flows_cred.json
+*.backup
+device_log.txt
+Git-*.exe
